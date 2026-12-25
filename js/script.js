@@ -5,7 +5,7 @@ import { isMobileScreen, updateLayoutToggleBtn, toggleVertical } from './layout.
 import { skipCinematicAnimation } from './animation.js';
 import { openDB, saveImage, compressImage } from './database.js';
 import { renderPoemImages, closeLightbox, updateLightboxImage } from './gallery.js';
-import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, applyFilters } from './search.js';
+import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect, applyFilters } from './search.js?v=20261214';
 import { closeReader, openPoemDetail } from './reader.js';
 import { alignVerticalTitleAndContent } from './layout.js';
 
@@ -92,6 +92,7 @@ function initEventListeners() {
       localStorage.setItem('lang_traditional', state.isTraditional);
       updateLangToggleBtn();
       updateStaticTexts();
+      renderFeaturedSelect();
       applyFilters();
       if (els.poemModal.classList.contains('active') && state.currentPoemIndex !== -1) {
         openPoemDetail(state.currentPoemIndex);
@@ -306,7 +307,7 @@ async function init() {
       startApp();
     }
 
-    const res = window.__YUNFUJI_DATA__ ? null : await fetch('./index.json');
+    const res = window.__YUNFUJI_DATA__ ? null : await fetch('./index.json', { cache: 'no-cache' });
     if (res && !res.ok) throw new Error('网络请求异常');
     const data = window.__YUNFUJI_DATA__ || await res.json();
     state.volumes = data.volumes || [];
@@ -321,6 +322,7 @@ async function init() {
     renderViewModeSelect();
     renderVolumeSelect();
     renderGenreSelect();
+    renderFeaturedSelect();
     applyFilters();
 
     initEventListeners();

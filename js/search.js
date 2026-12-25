@@ -139,6 +139,37 @@ export function renderGenreSelect() {
   });
 }
 
+// 精选筛选：两个按钮，点一次就切换，不需要先展开下拉框
+export function renderFeaturedSelect() {
+  const btnFeatured = document.getElementById('featured-opt-featured');
+  const btnAll = document.getElementById('featured-opt-all');
+  const group = document.getElementById('featured-toggle');
+  if (!btnFeatured || !btnAll) return;
+
+  const sync = () => {
+    const isAll = state.filters.featured === 'all';
+    btnFeatured.textContent = conv('精选');
+    btnAll.textContent = conv('全部');
+    btnFeatured.classList.toggle('active', !isAll);
+    btnAll.classList.toggle('active', isAll);
+    btnFeatured.setAttribute('aria-pressed', String(!isAll));
+    btnAll.setAttribute('aria-pressed', String(isAll));
+    if (group) group.setAttribute('aria-label', conv('精选筛选'));
+  };
+
+  const select = (val) => {
+    state.filters.featured = val === 'all' ? 'all' : 'featured';
+    localStorage.setItem('featured_filter', state.filters.featured);
+    sync();
+    applyFilters();
+  };
+
+  btnFeatured.onclick = () => select('featured');
+  btnAll.onclick = () => select('all');
+
+  sync();
+}
+
 function renderVolumeView(poems) {
   const grouped = {};
   poems.forEach(p => {
@@ -284,11 +315,27 @@ function renderTimelineView(poems) {
   els.poemsContainer.appendChild(container);
 }
 
+function updateResultCount(poems) {
+  const el = document.getElementById('result-count');
+  if (!el) return;
+  const total = state.allPoems.length;
+  const featuredCount = state.allPoems.filter(p => p.featured !== false).length;
+  const mode = state.filters.featured === 'all' ? '全部' : '精选';
+  el.textContent = conv(`视图：${mode} · 显示 ${poems.length} 首 · 精选 ${featuredCount} 首 / 全库 ${total} 首`);
+}
+
 function renderCollection(poems) {
   if (!els.poemsContainer) return;
   els.poemsContainer.innerHTML = '';
+  updateResultCount(poems);
   if (poems.length === 0) {
-    els.poemsContainer.innerHTML = `<p class="empty-state">${conv('未找到匹配的诗词')}</p>`;
+    const otherFiltersActive = !!state.filters.search ||
+      state.filters.genre !== 'all' ||
+      (state.viewMode === 'volume' && state.filters.volume !== 'all');
+    const emptyText = (!otherFiltersActive && state.filters.featured !== 'all')
+      ? '当前没有精选诗词，切到「全部」看看'
+      : '未找到匹配的诗词';
+    els.poemsContainer.innerHTML = `<p class="empty-state">${conv(emptyText)}</p>`;
     return;
   }
 
@@ -303,6 +350,9 @@ export function applyFilters() {
   let filtered = state.allPoems;
   if (state.viewMode === 'volume' && state.filters.volume !== 'all') {
     filtered = filtered.filter(p => String(p.volume) === String(state.filters.volume));
+  }
+  if (state.filters.featured !== 'all') {
+    filtered = filtered.filter(p => p.featured !== false);
   }
   if (state.filters.genre !== 'all') {
     filtered = filtered.filter(p => (p.genre || '') === state.filters.genre);

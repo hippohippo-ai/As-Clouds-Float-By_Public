@@ -10,7 +10,14 @@ export const state = {
     genres: [],
     currentPoemIndex: -1,
     viewMode: localStorage.getItem('view_mode') || 'volume',
-    filters: { volume: 'all', genre: 'all', search: '' },
+    filters: {
+        volume: 'all',
+        genre: 'all',
+        search: '',
+        // 'featured' = 精选（默认），'all' = 全部
+        // 存值不合法时（旧版本或手工改动）回落到默认的“精选”
+        featured: (localStorage.getItem('featured_filter') === 'all') ? 'all' : 'featured'
+    },
     isVertical: (localStorage.getItem('layout_vertical') === 'true') ||
                 (localStorage.getItem('layout_vertical') === null && window.innerWidth >= 768),
     isCinematic: true, 
@@ -30,6 +37,7 @@ export const els = {
     volumeSelect: document.getElementById('volume-select'),
     volumeSelectWrapper: document.getElementById('volume-select-wrapper'),
     genreSelect: document.getElementById('genre-select'),
+    featuredSelect: document.getElementById('featured-select'),
     searchInput: document.getElementById('search-input'),
     btnRandomPoem: document.getElementById('btn-random-poem'),
     randomText: document.getElementById('random-text'),

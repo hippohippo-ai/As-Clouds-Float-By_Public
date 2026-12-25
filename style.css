@@ -628,6 +628,41 @@ body.fonts-loaded .hero-cta {
   font-weight: bold;
 }
 
+.featured-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: var(--overlay-hover-subtle);
+}
+
+.featured-opt {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  font-family: var(--font-heading);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.featured-opt + .featured-opt {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.featured-opt:hover {
+  color: var(--accent-gold);
+}
+
+.featured-opt.active {
+  background-color: rgba(var(--accent-gold-rgb), 0.16);
+  color: var(--accent-gold);
+}
+
 .search-group {
   display: flex;
   align-items: center;
@@ -849,6 +884,14 @@ body.fonts-loaded .hero-cta {
   padding: 8px 24px;
   color: var(--text-dim);
   font-size: var(--fs-sm);
+}
+.result-count {
+  text-align: right;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  font-family: var(--font-body);
+  letter-spacing: 0.05em;
+  margin-bottom: 1.5rem;
 }
 #collection {
   padding: 4rem 24px;

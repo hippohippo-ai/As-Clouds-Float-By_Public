@@ -1,6 +1,6 @@
 // language.js —— 简繁转换 + 静态文案（页头/页脚/导航/筛选下拉框）
 import { state, els } from './state.js';
-import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect } from './search.js';
+import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect } from './search.js?v=20261214';
 
 let s2tConverter = null;
 
@@ -22,8 +22,8 @@ export function conv(str) {
 }
 
 function fallbackS2T(str) {
-  const s = "云迟归节问怀隐尽浅别话梦楼离观潮寒阳风独语诉乱伤临绝卷凤忆惊柳絮罗阴玉箏风敲孤漫残冷秋舟枕衾凄余温踏冰流客从遗尺素裾归望高蔽临浦朝斜日叫换笑觉后残寒";
-  const t = "雲遲歸節問懷隱盡淺別話夢樓離觀潮寒陽風獨語訴亂傷臨絕卷鳳憶驚柳絮羅陰玉箏風敲孤漫殘冷秋舟枕衾悽餘溫踏冰流客從遺尺素裾歸望高蔽臨浦朝斜日叫換笑覺後殘寒";
+  const s = "云迟归节问怀隐尽浅别话梦楼离观潮寒阳风独语诉乱伤临绝卷凤忆惊柳絮罗阴玉箏风敲孤漫残冷秋舟枕衾凄余温踏冰流客从遗尺素裾归望高蔽临浦朝斜日叫换笑觉后残寒选";
+  const t = "雲遲歸節問懷隱盡淺別話夢樓離觀潮寒陽風獨語訴亂傷臨絕卷鳳憶驚柳絮羅陰玉箏風敲孤漫殘冷秋舟枕衾悽餘溫踏冰流客從遺尺素裾歸望高蔽臨浦朝斜日叫換笑覺後殘寒選";
   let res = "";
   for (let char of str) {
     let idx = s.indexOf(char);
@@ -61,6 +61,7 @@ export function updateStaticTexts() {
   renderViewModeSelect();
   renderVolumeSelect();
   renderGenreSelect();
+  renderFeaturedSelect();
 }
 
 export function updateLangToggleBtn() {

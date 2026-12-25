@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Long+Cang&display=block" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20260824">
+  <link rel="stylesheet" href="style.css?v=20261214">
 </head>
 <body>
   <nav id="main-nav">
@@ -95,6 +95,14 @@
         </div>
       </div>
 
+      <!-- 精选筛选：一次点击即可切换 -->
+      <div class="filter-item featured-select-group" id="featured-select-wrapper">
+        <div class="featured-toggle" id="featured-toggle" role="group" aria-label="精选筛选">
+          <button type="button" class="featured-opt active" id="featured-opt-featured" aria-pressed="true">精选</button>
+          <button type="button" class="featured-opt" id="featured-opt-all" aria-pressed="false">全部</button>
+        </div>
+      </div>
+
       <!-- 搜索框 -->
       <div class="filter-item search-group">
         <input type="text" id="search-input" placeholder="检索诗词、句子或词牌…">
@@ -118,6 +126,7 @@
   </section>
 
   <main id="collection">
+    <p class="result-count" id="result-count" aria-live="polite"></p>
     <div class="poems-container" id="poems-container"></div>
   </main>
 
