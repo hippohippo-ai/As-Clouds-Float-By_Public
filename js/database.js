@@ -1,5 +1,5 @@
 // database.js —— IndexedDB 本地配图存储
-import { state } from './state.js';
+import { state } from './state.js?v=20261228c';
 
   export function openDB() {
     return new Promise((resolve, reject) => {

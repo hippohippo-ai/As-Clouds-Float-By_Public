@@ -1,9 +1,9 @@
-import { state, els } from './state.js';
-import { conv } from './language.js';
-import { clearCinematicTimers, formatPoemContentCinematic, triggerInkSplash } from './animation.js';
-import { renderPoemImages } from './gallery.js?v=20261228';
-import { resetReaderScrollPositions, alignVerticalTitleAndContent } from './layout.js';
-import { CIPAI_DB } from './cipai_db.js';
+import { state, els } from './state.js?v=20261228c';
+import { conv } from './language.js?v=20261228c';
+import { clearCinematicTimers, formatPoemContentCinematic, triggerInkSplash } from './animation.js?v=20261228c';
+import { renderPoemImages } from './gallery.js?v=20261228c';
+import { resetReaderScrollPositions, alignVerticalTitleAndContent } from './layout.js?v=20261228c';
+import { CIPAI_DB } from './cipai_db.js?v=20261228c';
 
 export function openReader() {
   els.poemModal.classList.add('active');
@@ -52,8 +52,10 @@ export function showCipaiModal(cipaiName) {
 
 export async function openPoemDetail(index) {
   if (index < 0 || index >= state.allPoems.length) return;
+  // 切换诗词后，旧请求异步返回的配图结果会被丢弃。
+  const requestId = ++state.detailRequestId;
   clearCinematicTimers();
-  triggerInkSplash(); 
+  triggerInkSplash();
   state.currentPoemIndex = index;
   const poem = state.allPoems[index];
   const modalContainer = els.poemModal.querySelector('.modal-container');
@@ -107,24 +109,17 @@ export async function openPoemDetail(index) {
     }
   }
 
-  const allUrls = await renderPoemImages(poem.id);
   const headerEl = els.poemModal ? els.poemModal.querySelector('.poem-header') : null;
-  let baseLineDelay = 0;
+  const hasStaticImages = (poem.staticImages || []).length > 0;
+  const baseLineDelay = hasStaticImages ? 1.8 : 0.4;
+  const totalDelay = baseLineDelay + Math.max(0, poem.content.split('\n').filter(l => l.trim()).length - 1) * 0.75 + 1.1;
+
   els.poemModal.classList.add('cinematic-mode');
   els.poemModal.classList.remove('skip-animation');
-  const firstImageUrl = allUrls[0] || null;
 
-  if (firstImageUrl && els.poemCinematicBg) {
-    els.poemCinematicBg.style.backgroundImage = `url("${firstImageUrl}")`;
-    els.poemCinematicBg.className = 'poem-cinematic-bg phase-full';
-    state.cinematicTimers.push(setTimeout(() => {
-      els.poemCinematicBg.className = 'poem-cinematic-bg phase-dim';
-    }, 1200));
-    baseLineDelay = 1.8;
-  } else if (els.poemCinematicBg) {
+  if (els.poemCinematicBg) {
     els.poemCinematicBg.style.backgroundImage = 'none';
     els.poemCinematicBg.className = 'poem-cinematic-bg';
-    baseLineDelay = 0.4;
   }
 
   if (headerEl) {
@@ -150,17 +145,39 @@ export async function openPoemDetail(index) {
     }
   }
 
+  // 立即打开阅读层：标题与正文同步显示，配图在后台解密后补上，不再因等待图片而打开缓慢或串入旧诗。
   openReader();
   resetReaderScrollPositions();
 
   // 延迟 100ms 避开动画初始帧，触发绝对中轴线对齐
   setTimeout(() => {
-    alignVerticalTitleAndContent();
+    if (requestId === state.detailRequestId) alignVerticalTitleAndContent();
   }, 100);
 
-  const lineCount = poem.content.split('\n').filter(l => l.trim()).length;
-  const totalDelay = baseLineDelay + Math.max(0, lineCount - 1) * 0.75 + 1.1;
   state.cinematicTimers.push(setTimeout(() => {
-    if (els.poemModal) els.poemModal.classList.add('skip-animation');
+    if (requestId === state.detailRequestId && els.poemModal) els.poemModal.classList.add('skip-animation');
   }, totalDelay * 1000));
+
+  let allUrls = [];
+  try {
+    allUrls = await renderPoemImages(poem.id);
+  } catch (error) {
+    console.warn('配图加载失败：' + poem.id, error);
+    return;
+  }
+  // 解密期间如果已经切换到别的诗词，丢弃这次的结果，避免旧诗覆盖新诗。
+  if (requestId !== state.detailRequestId) return;
+
+  const firstImageUrl = allUrls[0] || null;
+  if (firstImageUrl && els.poemCinematicBg) {
+    els.poemCinematicBg.style.backgroundImage = `url("${firstImageUrl}")`;
+    if (els.poemModal.classList.contains('skip-animation')) {
+      els.poemCinematicBg.className = 'poem-cinematic-bg phase-dim';
+    } else {
+      els.poemCinematicBg.className = 'poem-cinematic-bg phase-full';
+      state.cinematicTimers.push(setTimeout(() => {
+        if (requestId === state.detailRequestId) els.poemCinematicBg.className = 'poem-cinematic-bg phase-dim';
+      }, 1200));
+    }
+  }
 }

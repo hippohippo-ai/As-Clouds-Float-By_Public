@@ -1,6 +1,6 @@
 // language.js —— 简繁转换 + 静态文案（页头/页脚/导航/筛选下拉框）
-import { state, els } from './state.js';
-import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect } from './search.js?v=20261214';
+import { state, els } from './state.js?v=20261228c';
+import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect } from './search.js?v=20261228c';
 
 let s2tConverter = null;
 

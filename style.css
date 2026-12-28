@@ -1249,6 +1249,26 @@ body.fonts-loaded .hero-cta {
   opacity: 0.4;
   cursor: default;
 }
+.book-pagination .nav-layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.book-pagination .nav-layout .opt-layout {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  line-height: 1;
+  color: var(--text-secondary);
+  transition: font-size var(--transition), color var(--transition);
+}
+.book-pagination .nav-layout .opt-layout.active {
+  font-size: 1.12rem;
+  font-weight: bold;
+  color: var(--accent-gold);
+}
+.book-pagination .nav-layout:hover .opt-layout {
+  color: var(--accent-gold);
+}
 .poem-header {
   text-align: center;
   width: 100%;
@@ -1350,64 +1370,68 @@ body.fonts-loaded .hero-cta {
   white-space: nowrap;
   text-align: center !important;
 }
-@media (min-width: 769px) {
-  .poem-content-area.vertical-mode {
-    display: flex !important;
-    direction: rtl !important;
-    justify-content: flex-start !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    padding: 1rem 0 1.5rem 0;
-    width: 100%;
-    /* 短诗无溢出时自动不显示；长诗溢出时显示古典金色细滚动条 */
-    scrollbar-width: thin;
-    scrollbar-color: rgba(var(--accent-gold-rgb), 0.35) rgba(var(--accent-gold-rgb), 0.05);
-  }
-  .poem-content-area.vertical-mode::-webkit-scrollbar {
-    display: block !important;
-    height: 5px;
-  }
-  .poem-content-area.vertical-mode::-webkit-scrollbar-track {
-    background: rgba(var(--accent-gold-rgb), 0.05);
-    border-radius: var(--radius-pill);
-    margin: 0 40px;
-  }
-  .poem-content-area.vertical-mode::-webkit-scrollbar-thumb {
-    background: rgba(var(--accent-gold-rgb), 0.35);
-    border-radius: var(--radius-pill);
-    transition: background 0.3s ease;
-  }
-  .poem-content-area.vertical-mode::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-gold);
-  }
-  .poem-text.vertical {
-    writing-mode: vertical-rl !important;
-    text-orientation: mixed;
-    height: 380px !important;
-    white-space: nowrap;
-    padding: 10px 20px;
-    margin: 0 auto !important;
-    direction: ltr;
-    display: block !important;
-    width: max-content !important;
-    flex-shrink: 0 !important;
-  }
+/* 竖排：桌面与手机通用（手机端同样允许切换并横向滑动） */
+.poem-content-area.vertical-mode {
+  display: flex !important;
+  direction: rtl !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 0 1.5rem 0;
+  margin: 1rem 0 !important;
+  width: 100%;
+  /* 短诗无溢出时自动不显示；长诗溢出时显示古典金色细滚动条 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-gold-rgb), 0.35) rgba(var(--accent-gold-rgb), 0.05);
+}
+.poem-content-area.vertical-mode::-webkit-scrollbar {
+  display: block !important;
+  height: 5px;
+}
+.poem-content-area.vertical-mode::-webkit-scrollbar-track {
+  background: rgba(var(--accent-gold-rgb), 0.05);
+  border-radius: var(--radius-pill);
+  margin: 0 40px;
+}
+.poem-content-area.vertical-mode::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-gold-rgb), 0.35);
+  border-radius: var(--radius-pill);
+  transition: background 0.3s ease;
+}
+.poem-content-area.vertical-mode::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
+.poem-text.vertical {
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed;
+  height: 380px !important;
+  white-space: nowrap;
+  padding: 10px 20px;
+  margin: 0 auto !important;
+  direction: ltr;
+  display: block !important;
+  width: max-content !important;
+  flex-shrink: 0 !important;
 }
 @media (max-width: 768px) {
-  .poem-content-area,
-  .poem-content-area.vertical-mode {
+  .poem-content-area {
     overflow: visible !important;
     direction: ltr !important;
     padding: 0 !important;
     margin: 0.8rem 0 !important;
   }
-  .poem-text,
-  .poem-text.vertical {
-    writing-mode: horizontal-tb !important;
-    height: auto !important;
-    min-height: 0 !important;
+  .poem-content-area.vertical-mode {
+    padding: 0.6rem 0 1rem 0 !important;
+    margin: 0.6rem 0 !important;
+  }
+  .poem-text {
     text-align: center !important;
     margin: 0 auto !important;
+  }
+  .poem-text.vertical {
+    height: 340px !important;
+    padding: 6px 12px;
   }
 }
 .poem-text.vertical .poem-line {
@@ -1939,8 +1963,11 @@ body.fonts-loaded .hero-cta {
     padding: 12px 16px;
   }
   .book-pagination button {
-    padding: 4px 12px;
+    padding: 4px 10px;
     font-size: var(--fs-sm);
+  }
+  .book-pagination .nav-layout {
+    gap: 5px;
   }
   .poem-text {
     font-size: 1.15rem;

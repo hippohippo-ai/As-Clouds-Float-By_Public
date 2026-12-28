@@ -1,13 +1,12 @@
 // script.js —— 入口：初始化流程与事件绑定（编排各功能模块）
-import { state, els } from './state.js';
-import { initConverter, updateStaticTexts, updateLangToggleBtn } from './language.js';
-import { isMobileScreen, updateLayoutToggleBtn, toggleVertical } from './layout.js';
-import { skipCinematicAnimation } from './animation.js';
-import { openDB, saveImage, compressImage } from './database.js';
-import { renderPoemImages, closeLightbox, updateLightboxImage } from './gallery.js?v=20261228';
-import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect, applyFilters } from './search.js?v=20261214';
-import { closeReader, openPoemDetail } from './reader.js?v=20261228';
-import { alignVerticalTitleAndContent } from './layout.js';
+import { state, els } from './state.js?v=20261228c';
+import { initConverter, updateStaticTexts, updateLangToggleBtn } from './language.js?v=20261228c';
+import { updateLayoutToggleBtn, toggleVertical, alignVerticalTitleAndContent } from './layout.js?v=20261228c';
+import { skipCinematicAnimation } from './animation.js?v=20261228c';
+import { openDB, saveImage, compressImage } from './database.js?v=20261228c';
+import { renderPoemImages, closeLightbox, updateLightboxImage } from './gallery.js?v=20261228c';
+import { renderViewModeSelect, renderVolumeSelect, renderGenreSelect, renderFeaturedSelect, applyFilters } from './search.js?v=20261228c';
+import { closeReader, openPoemDetail } from './reader.js?v=20261228c';
 
 function debounce(fn, wait) {
   let t;
@@ -86,6 +85,11 @@ function initEventListeners() {
     els.btnToggleLayout.addEventListener('click', toggleVertical);
   }
 
+  const btnModalLayout = document.getElementById('btn-modal-layout');
+  if (btnModalLayout) {
+    btnModalLayout.addEventListener('click', toggleVertical);
+  }
+
   if (els.btnToggleLang) {
     els.btnToggleLang.addEventListener('click', () => {
       state.isTraditional = !state.isTraditional;
@@ -154,7 +158,10 @@ function initEventListeners() {
         const dataUrl = await compressImage(files[i]);
         await saveImage(currentPoem.id, dataUrl);
       }
-      await renderPoemImages(currentPoem.id);
+      // 上传期间若已切换到别的诗词，就不再用旧诗刷新图库。
+      if (state.allPoems[state.currentPoemIndex]?.id === currentPoem.id) {
+        await renderPoemImages(currentPoem.id);
+      }
       els.imageUpload.value = '';
     });
   }
@@ -281,10 +288,9 @@ async function init() {
     window.scrollTo(0, 0);
 
     initConverter();
-    if (isMobileScreen()) {
-      state.isVertical = false;
-    } else if (localStorage.getItem('layout_vertical') === null) {
-      state.isVertical = true;
+    if (localStorage.getItem('layout_vertical') === null) {
+      // 默认桌面竖排、窄屏横排；用户手动切换过则沿用其选择。
+      state.isVertical = window.innerWidth > 768;
     }
 
     const startApp = () => {

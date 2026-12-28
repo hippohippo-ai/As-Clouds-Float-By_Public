@@ -9,6 +9,9 @@ export const state = {
     volumes: [],
     genres: [],
     currentPoemIndex: -1,
+    // 异步渲染令牌：切换诗词/配图后，过期结果不再写入页面
+    detailRequestId: 0,
+    galleryRenderToken: 0,
     viewMode: localStorage.getItem('view_mode') || 'volume',
     filters: {
         volume: 'all',
@@ -19,7 +22,7 @@ export const state = {
         featured: (localStorage.getItem('featured_filter') === 'all') ? 'all' : 'featured'
     },
     isVertical: (localStorage.getItem('layout_vertical') === 'true') ||
-                (localStorage.getItem('layout_vertical') === null && window.innerWidth >= 768),
+                (localStorage.getItem('layout_vertical') === null && window.innerWidth > 768),
     isCinematic: true, 
     isTraditional: localStorage.getItem('lang_traditional') === 'true', 
     cinematicTimers: [],

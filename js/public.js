@@ -211,7 +211,7 @@ async function start(password, shouldRemember) {
 
   gate.hide();
   document.body.classList.remove('yfj-locked');
-  await import('./script.js?v=20261228');
+  await import('./script.js?v=20261228c');
 }
 
 async function attempt(password, shouldRemember) {

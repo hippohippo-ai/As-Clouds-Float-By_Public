@@ -1,15 +1,11 @@
-import { state, els } from './state.js';
-
-export function isMobileScreen() {
-  return window.innerWidth <= 768;
-}
+import { state, els } from './state.js?v=20261228c';
 
 /**
  * 竖排模式下：过滤换行空列，按正文“第一字”（首列）到“最后一字”（尾列）精确计算物理轴线
  * 使正文首列（如“酒满深瓯色更浓”）的中轴线与标题副标题/首句 100% 垂直重合
  */
 export function alignVerticalTitleAndContent() {
-  if (!state.isVertical || isMobileScreen() || !els.poemModal || !els.poemModal.classList.contains('active')) {
+  if (!state.isVertical || !els.poemModal || !els.poemModal.classList.contains('active')) {
     if (els.poemText) {
       els.poemText.style.marginRight = '';
       els.poemText.style.marginLeft = '';
@@ -90,7 +86,7 @@ export function alignVerticalTitleAndContent() {
 export function scrollVerticalToStart() {
   if (!els.poemContentArea) return;
   requestAnimationFrame(() => {
-    if (state.isVertical && !isMobileScreen()) {
+    if (state.isVertical) {
       els.poemContentArea.scrollLeft = els.poemContentArea.scrollWidth;
     } else {
       els.poemContentArea.scrollLeft = 0;
@@ -107,7 +103,7 @@ export function resetReaderScrollPositions() {
       }
       alignVerticalTitleAndContent();
       if (els.poemContentArea) {
-        if (state.isVertical && !isMobileScreen()) {
+        if (state.isVertical) {
           els.poemContentArea.scrollLeft = els.poemContentArea.scrollWidth;
         } else {
           els.poemContentArea.scrollLeft = 0;
@@ -118,19 +114,16 @@ export function resetReaderScrollPositions() {
 }
 
 export function updateLayoutToggleBtn() {
-  if (!els.btnToggleLayout) return;
-  const vert = els.btnToggleLayout.querySelector('.opt-layout-vertical');
-  const horiz = els.btnToggleLayout.querySelector('.opt-layout-horizontal');
-  if (vert) vert.classList.toggle('active', !!state.isVertical);
-  if (horiz) horiz.classList.toggle('active', !state.isVertical);
+  // 列表顶栏与阅读层内的横竖按钮保持同步
+  document.querySelectorAll('#btn-toggle-layout, #btn-modal-layout').forEach(btn => {
+    const vert = btn.querySelector('.opt-layout-vertical');
+    const horiz = btn.querySelector('.opt-layout-horizontal');
+    if (vert) vert.classList.toggle('active', !!state.isVertical);
+    if (horiz) horiz.classList.toggle('active', !state.isVertical);
+  });
 }
 
 export function toggleVertical() {
-  if (isMobileScreen()) {
-    state.isVertical = false;
-    updateLayoutToggleBtn();
-    return;
-  }
   state.isVertical = !state.isVertical;
   localStorage.setItem('layout_vertical', state.isVertical);
   updateLayoutToggleBtn();

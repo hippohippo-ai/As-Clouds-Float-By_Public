@@ -1,8 +1,8 @@
 // search.js —— 视图切换、卷次筛选、体裁筛选、关键词搜索、诗词列表渲染
-import { state, els } from './state.js';
-import { conv } from './language.js';
-import { openPoemDetail, showCipaiModal } from './reader.js';
-import { CIPAI_DB } from './cipai_db.js';
+import { state, els } from './state.js?v=20261228c';
+import { conv } from './language.js?v=20261228c';
+import { openPoemDetail, showCipaiModal } from './reader.js?v=20261228c';
+import { CIPAI_DB } from './cipai_db.js?v=20261228c';
 
 export function createCustomSelect({ containerId, labelId, menuId, options, currentValue, onSelect }) {
   const container = document.getElementById(containerId);

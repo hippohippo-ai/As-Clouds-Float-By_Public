@@ -1,5 +1,5 @@
 // animation.js —— 电影感排版动画、计时器、水墨飞溅效果
-import { state, els } from './state.js';
+import { state, els } from './state.js?v=20261228c';
 
   export function formatPoemContent(content) {
     if (!content) return '';

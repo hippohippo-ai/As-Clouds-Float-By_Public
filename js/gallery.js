@@ -1,9 +1,11 @@
 // gallery.js —— 诗词配图（含本地上传图片）与 Lightbox
-import { state, els } from './state.js';
-import { getImages, deleteImage } from './database.js';
+import { state, els } from './state.js?v=20261228c';
+import { getImages, deleteImage } from './database.js?v=20261228c';
 
   export async function renderPoemImages(poemId) {
     if (!els.poemImagesGallery) return [];
+    // 每次渲染递增；切换诗词后，较早的异步配图结果不再写入页面。
+    const token = ++state.galleryRenderToken;
     els.poemImagesGallery.innerHTML = '';
     const poem = state.allPoems.find(p => p.id === poemId);
     const staticImages = (await Promise.all((poem?.staticImages || []).map(async (path) => {
@@ -11,6 +13,7 @@ import { getImages, deleteImage } from './database.js';
       return resolved || `./云浮集_YunFuJi/${path}`;
     }))).filter(Boolean);
     const dbImages = await getImages(poemId);
+    if (token !== state.galleryRenderToken) return [];
     const allUrls = [...staticImages, ...dbImages.map(img => img.dataUrl)];
     if (allUrls.length === 0) {
       return [];
@@ -43,21 +46,16 @@ import { getImages, deleteImage } from './database.js';
         e.stopPropagation();
         if (confirm('确定要删除这张本地配图吗？')) {
           await deleteImage(img.id);
-          renderPoemImages(poemId);
+          // 删除期间若已切换到别的诗词，就不再用旧诗刷新图库。
+          if (state.allPoems[state.currentPoemIndex]?.id === poemId) {
+            renderPoemImages(poemId);
+          }
         }
       });
       item.appendChild(imgEl);
       item.appendChild(delBtn);
       els.poemImagesGallery.appendChild(item);
     });
-    const firstImg = els.poemImagesGallery.querySelector('img');
-    if (firstImg && !firstImg.complete) {
-      await new Promise(resolve => {
-        firstImg.addEventListener('load', resolve, { once: true });
-        firstImg.addEventListener('error', resolve, { once: true });
-        setTimeout(resolve, 2000);
-      });
-    }
     return allUrls;
   }
 
